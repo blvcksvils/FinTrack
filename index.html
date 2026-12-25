@@ -21,7 +21,7 @@
     --fill:rgba(118,118,128,.24); --green:#30d158; --red:#ff453a; --orange:#ff9f0a; --blue:#0a84ff; }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);
+html,body{overflow-x:hidden;-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--text);
   font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
 body{padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 32px)}
 .wrap{max-width:520px;margin:0 auto}
@@ -81,7 +81,7 @@ input::placeholder{color:var(--sub);opacity:.6}
 .sheet{background:var(--bg);width:100%;max-width:520px;border-radius:14px 14px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:85vh;overflow:auto}
 .sheet h3{margin:0 0 12px;font-size:17px;text-align:center}
 textarea{width:100%;min-height:200px;border:0;border-radius:12px;background:var(--card);color:var(--text);
-  font:15px/1.4 ui-monospace,Menlo,monospace;padding:12px;outline:none;margin-bottom:12px}
+  font:16px/1.4 ui-monospace,Menlo,monospace;padding:12px;outline:none;margin-bottom:12px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);
   background:var(--text);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.show{opacity:1}
@@ -154,6 +154,7 @@ textarea{width:100%;min-height:200px;border:0;border-radius:12px;background:var(
     <button class="btn sec full" id="resetMonth" style="color:var(--red)">Vider ce mois</button>
     <button class="btn primary full" data-close>OK</button>
   </div>
+  <p class="hint" style="text-align:center;margin:14px 0 0">FinTrack · version 4</p>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -322,7 +323,7 @@ function parse(txt){
     if(!m) return;
     const name=m[1].trim(), sign=m[2]==='+'?1:(m[2]?-1:0), amt=num(m[3]), done=/fait|ok|✓|✅/i.test(m[4]);
     if(/^solde/i.test(name)){out.solde=String(sign<0?-amt:amt);return}
-    const row={id:uid(),name,amt:String(amt),done};
+    const row={id:uid(),name,amt:String(amt).replace('.',','),done};
     (sign>0?out.ins:out.outs).push(row);
   });
   return out;
