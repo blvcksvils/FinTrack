@@ -328,7 +328,29 @@ function parse(txt){
   return out;
 }
 $('openImport').onclick=()=>{$('importText').value='';$('importSheet').classList.add('open');setTimeout(()=>$('importText').focus(),50)};
-$('doImport').onclick=()=>{const p=parse($('importText').value);
+function importDefaults(txt){
+  const lines=txt.split(/\n/).map(l=>l.trim()).filter(Boolean);
+  if(!lines.length||!/^par d[ée]faut/i.test(lines[0]))return false;
+  let n=0;
+  lines.slice(1).forEach(l=>{
+    const m=l.match(/^(.*?)\s*:\s*(.*)$/); if(!m)return;
+    const name=m[1].trim(), parts=m[2].split('|').map(s=>s.trim());
+    let tp=db.templates.find(x=>x.name.toLowerCase()===name.toLowerCase());
+    if(!tp){tp={id:uid(),name,amt:'',day:''};db.templates.push(tp)}
+    parts.forEach((p,i)=>{
+      const v=(p.match(/[\d][\d\s\u202f.,]*/)||[''])[0].replace(/\s|\u202f/g,'').replace('.',',');
+      if(/^reste/i.test(p)){tp.credit=true;tp.owed=v}
+      else if(/^plafond/i.test(p)){tp.cap=v}
+      else if(/^le |^à |^a /i.test(p)){tp.day=p}
+      else if(i===0&&v){tp.amt=v}
+    });
+    // remplit les lignes vides du mois affiché
+    const mo=month(); if(mo)mo.outs.forEach(r=>{if(r.tpl===tp.id&&r.amt===''&&!r.done)r.amt=tp.amt});
+    n++;
+  });
+  save();close();render();toast(n+' ligne'+(n>1?'s':'')+' par défaut mise'+(n>1?'s':'')+' à jour');return true;
+}
+$('doImport').onclick=()=>{if(importDefaults($('importText').value))return;const p=parse($('importText').value);
   if(!p.outs.length&&!p.ins.length&&!p.solde){toast('Rien de reconnu');return}
   const m=ensure(); if(p.solde!=='')m.solde=p.solde; m.outs=p.outs.length?p.outs:m.outs; m.ins=p.ins.length?p.ins:m.ins;
   save();close();render();toast('Note importée')};
