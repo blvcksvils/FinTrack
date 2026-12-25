@@ -55,9 +55,17 @@ input::placeholder{color:var(--sub);opacity:.6}
 .amt{width:84px;text-align:right;font-variant-numeric:tabular-nums;padding-right:4px}
 .done .name,.done .amt{color:var(--sub);text-decoration:line-through}
 .unit{color:var(--sub);margin-right:8px}
-.del{width:40px;height:44px;border:0;background:none;color:var(--sub);font-size:20px;cursor:pointer;flex:none}
+.del{width:34px;height:44px;border:0;background:none;color:var(--sub);font-size:20px;cursor:pointer;flex:none}
 .add{width:100%;text-align:left;border:0;background:none;color:var(--blue);font:inherit;min-height:48px;padding:0 16px;cursor:pointer}
 .static{flex:1;padding:12px 0}
+.cell{flex:1;display:flex;flex-direction:column;min-width:0}
+.cell .name{padding-bottom:2px}
+.sub{font-size:13px;color:var(--sub);padding-bottom:10px;margin-top:-4px;line-height:1.3}
+.tpl{background:var(--card);border-radius:14px;margin-bottom:10px;padding:2px 0}
+.tpl .row{min-height:40px}
+.tpl input{padding:8px 0}
+.tpl .k{color:var(--sub);font-size:15px;flex:1}
+.tpl .v{width:130px;text-align:right;padding-right:16px}
 .sum{color:var(--sub);font-variant-numeric:tabular-nums;padding-right:16px}
 .hint{font-size:13px;color:var(--sub);margin:-16px 16px 22px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
@@ -139,6 +147,9 @@ textarea{width:100%;min-height:200px;border:0;border-radius:12px;background:var(
     <div class="row"><input class="name" id="sources" placeholder="Bitstack, Ledger"></div>
   </div>
   <p class="hint" style="margin-top:-16px">Sépare les noms par des virgules.</p>
+  <h2>Lignes par défaut</h2>
+  <div id="tpls"></div>
+  <button class="add" id="addTpl" style="margin:-4px 0 18px">Ajouter une ligne par défaut</button>
   <div class="actions">
     <button class="btn sec full" id="resetMonth" style="color:var(--red)">Vider ce mois</button>
     <button class="btn primary full" data-close>OK</button>
@@ -159,6 +170,20 @@ try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){db={}}
 db.months=db.months||{};
 db.limit=db.limit??2400;
 db.sources=db.sources||['Bitstack','Ledger'];
+if(!db.templates)db.templates=[
+  {id:'celca',name:'Encours CB CELCA',amt:'',day:'le 4'},
+  {id:'renouv',name:'Crédit renouvelable',amt:'',day:'le 5',credit:true,owed:'',cap:''},
+  {id:'conso',name:'Crédit consommation',amt:'',day:'le 5',credit:true,owed:''},
+  {id:'amex',name:'Amex',amt:'',day:'le 25'},
+  {id:'bjoint',name:'Boursorama joint',amt:'',day:'à réception de la solde'}
+];
+const tplOf=r=>r&&r.tpl?db.templates.find(x=>x.id===r.tpl):null;
+function creditLine(tp){if(!tp||!tp.credit||tp.owed==='')return '';const o=num(tp.owed);
+  if(o<=0)return 'remboursé';
+  return tp.cap?`reste dû ${fmt(o)} · dispo ${fmt(num(tp.cap)-o)}`:`reste dû ${fmt(o)}`}
+function fromTemplates(){return db.templates.filter(tp=>!tp.credit||tp.owed===''||num(tp.owed)>0).map(tp=>{
+  let a=tp.amt; if(tp.credit&&a!==''&&tp.owed!==''){a=String(Math.round(Math.min(num(tp.amt),num(tp.owed))*100)/100).replace('.',',')}
+  return {id:uid(),tpl:tp.id,name:tp.name,amt:a,day:tp.day,done:false}})}
 const today=new Date();
 let cur=db.current||`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
 
@@ -237,8 +262,14 @@ function render(){
   }
   const ea=$('emptyActions'); ea.innerHTML='';
   const pk=prevWithData();
+  if(!m.outs.length&&!m.ins.length&&db.templates.length){
+    const b0=document.createElement('button');b0.className='btn primary full';
+    b0.textContent='Créer le mois avec les lignes par défaut';
+    b0.onclick=()=>{ensure().outs=fromTemplates();save();render()};
+    ea.appendChild(b0);
+  }
   if(!m.outs.length&&!m.ins.length&&pk){
-    const b=document.createElement('button');b.className='btn primary full';
+    const b=document.createElement('button');b.className='btn sec full';
     b.textContent='Reprendre les lignes du mois précédent';
     b.onclick=()=>{const src=db.months[pk];const t=ensure();
       t.outs=src.outs.map(r=>({id:uid(),name:r.name,amt:'',prev:r.amt,done:false}));save();render();toast('Lignes reprises, montants à saisir')};
@@ -251,7 +282,10 @@ function list(id,rows,addLabel,ph){
   rows.forEach((r)=>{
     const row=document.createElement('div'); row.className='row has-check'+(r.done?' done':'');
     const ck=document.createElement('button'); ck.className='check'+(r.done?' on':''); ck.setAttribute('aria-label','Fait');
-    ck.onclick=()=>{r.done=!r.done;save();render()};
+    ck.onclick=()=>{r.done=!r.done;const tp=tplOf(r);
+      if(tp&&tp.credit&&tp.owed!==''){if(r.done&&!r.applied){const a=Math.min(num(r.amt),num(tp.owed));tp.owed=String(Math.round((num(tp.owed)-a)*100)/100).replace('.',',');r.applied=a}
+        else if(!r.done&&r.applied){tp.owed=String(Math.round((num(tp.owed)+r.applied)*100)/100).replace('.',',');r.applied=0}}
+      save();render()};
     const n=document.createElement('input'); n.className='name'; n.value=r.name; n.placeholder=ph;
     n.oninput=()=>{r.name=n.value;save()};
     const a=document.createElement('input'); a.className='amt'; a.inputMode='decimal'; a.value=r.amt; a.placeholder=r.prev?String(r.prev):'0';
@@ -259,7 +293,10 @@ function list(id,rows,addLabel,ph){
     const u=document.createElement('span'); u.className='unit'; u.textContent='€';
     const d=document.createElement('button'); d.className='del'; d.textContent='×'; d.setAttribute('aria-label','Supprimer');
     d.onclick=()=>{rows.splice(rows.indexOf(r),1);save();render()};
-    row.append(ck,n,a,u,d); g.appendChild(row);
+    const cell=document.createElement('div'); cell.className='cell'; cell.appendChild(n);
+    const tp=tplOf(r), subTxt=[r.day,creditLine(tp)].filter(Boolean).join(' · ');
+    if(subTxt){const s=document.createElement('div');s.className='sub';s.textContent=subTxt;cell.appendChild(s)}
+    row.append(ck,cell,a,u,d); g.appendChild(row);
   });
   const add=document.createElement('button'); add.className='add'; add.textContent=addLabel;
   add.onclick=()=>{const m=ensure();(id==='outs'?m.outs:m.ins).push({id:uid(),name:'',amt:'',done:false});save();render();
@@ -308,7 +345,25 @@ $('copyNotes').onclick=async()=>{const m=month();if(!m){toast('Rien à copier');
   catch(e){$('importText').value=s;$('importSheet').classList.add('open');toast('Sélectionne et copie le texte')}};
 
 // Réglages
-$('openSettings').onclick=()=>{$('limit').value=db.limit;$('sources').value=db.sources.join(', ');$('settingsSheet').classList.add('open')};
+$('openSettings').onclick=()=>{$('limit').value=db.limit;$('sources').value=db.sources.join(', ');renderTpls();$('settingsSheet').classList.add('open')};
+function renderTpls(){const box=$('tpls');box.innerHTML='';
+  db.templates.forEach(tp=>{const card=document.createElement('div');card.className='tpl';
+    const field=(label,key,mode)=>{const row=document.createElement('div');row.className='row';
+      const k=document.createElement('span');k.className='k';k.textContent=label;
+      const i=document.createElement('input');i.className='v';i.value=tp[key]??'';if(mode)i.inputMode=mode;i.placeholder=mode?'variable':'—';
+      i.oninput=()=>{tp[key]=i.value;save();render()};row.append(k,i);card.appendChild(row)};
+    const head=document.createElement('div');head.className='row';
+    const n=document.createElement('input');n.className='name';n.value=tp.name;n.style.fontWeight='600';n.oninput=()=>{tp.name=n.value;save()};
+    const d=document.createElement('button');d.className='del';d.textContent='×';d.onclick=()=>{db.templates.splice(db.templates.indexOf(tp),1);save();renderTpls()};
+    head.append(n,d);card.appendChild(head);
+    field(tp.credit?'Mensualité':'Montant','amt','decimal');
+    field('Échéance','day');
+    if(tp.credit){field('Reste dû','owed','decimal');if(tp.cap!==undefined)field('Plafond','cap','decimal')}
+    else{const row=document.createElement('div');row.className='row';const k=document.createElement('span');k.className='k';k.textContent='C’est un crédit';
+      const b=document.createElement('button');b.className='chip';b.style.margin='6px 16px 6px 0';b.textContent='Activer';
+      b.onclick=()=>{tp.credit=true;tp.owed='';save();renderTpls()};row.append(k,b);card.appendChild(row)}
+    box.appendChild(card)})}
+$('addTpl').onclick=()=>{db.templates.push({id:uid(),name:'Nouvelle ligne',amt:'',day:''});save();renderTpls()};
 $('limit').oninput=e=>{db.limit=num(e.target.value);save();render()};
 $('sources').oninput=e=>{db.sources=e.target.value.split(',').map(s=>s.trim()).filter(Boolean);save();render()};
 $('resetMonth').onclick=()=>{if(confirm('Vider toutes les lignes de ce mois ?')){delete db.months[cur];save();close();render()}};
