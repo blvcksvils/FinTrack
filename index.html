@@ -117,6 +117,8 @@ textarea{width:100%;min-height:200px;border:0;border-radius:12px;background:var(
   <h2>Sorties <span id="sumOut"></span></h2>
   <div class="group" id="outs"></div>
 
+  <div id="creditsBox"></div>
+
   <h2>Pour combler <span id="sumIn"></span></h2>
   <div class="group" id="ins"></div>
 
@@ -154,7 +156,7 @@ textarea{width:100%;min-height:200px;border:0;border-radius:12px;background:var(
     <button class="btn sec full" id="resetMonth" style="color:var(--red)">Vider ce mois</button>
     <button class="btn primary full" data-close>OK</button>
   </div>
-  <p class="hint" style="text-align:center;margin:14px 0 0">FinTrack · version 4</p>
+  <p class="hint" style="text-align:center;margin:14px 0 0">FinTrack · version 5</p>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -208,8 +210,11 @@ function calc(m){
 function render(){
   const [y,mo]=cur.split('-').map(Number);
   $('month').textContent=new Date(y,mo-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  const nowKey=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+  if(!db.months[cur]&&cur>=nowKey&&db.templates.length){db.months[cur]={solde:'',outs:fromTemplates(),ins:[]};save()}
   const m=month()||{solde:'',outs:[],ins:[]};
   const c=calc(m), L=num(db.limit);
+  renderCredits(m);
   const sEl=$('solde'); if(document.activeElement!==sEl) sEl.value=m.solde;
 
   // Hero
@@ -278,6 +283,30 @@ function render(){
   }
 }
 
+function renderCredits(m){
+  const box=$('creditsBox'); box.innerHTML='';
+  const cr=db.templates.filter(tp=>tp.credit&&tp.owed!=='');
+  if(!cr.length)return;
+  let total=0, html='<h2>Crédits <span id="sumCred"></span></h2><div class="group">';
+  cr.forEach(tp=>{
+    const o=num(tp.owed), mens=num(tp.amt); total+=o;
+    let sub='remboursé';
+    if(o>0&&mens>0){
+      const n=Math.ceil(o/mens-1e-9);
+      const row=m.outs.find(r=>r.tpl===tp.id);
+      const startOffset=(row&&!row.done)?0:1;
+      const end=shift(cur,startOffset+n-1).split('-').map(Number);
+      const endTxt=new Date(end[0],end[1]-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+      sub=`${n} échéance${n>1?'s':''} · fin estimée en ${endTxt}`;
+      if(tp.cap)sub+=` · dispo ${fmt(num(tp.cap)-o)}`;
+    } else if(o>0) sub='mensualité à renseigner dans ⋯';
+    html+=`<div class="row"><div class="cell"><span class="static" style="padding-bottom:2px">${tp.name.replace(/</g,'&lt;')}</span><div class="sub">${sub}</div></div><span class="sum">${fmt(o)}</span></div>`;
+  });
+  html+='</div>';
+  box.innerHTML=html;
+  $('sumCred').textContent=cr.length>1?fmt(total):'';
+}
+
 function list(id,rows,addLabel,ph){
   const g=$(id); g.innerHTML='';
   rows.forEach((r)=>{
@@ -295,7 +324,7 @@ function list(id,rows,addLabel,ph){
     const d=document.createElement('button'); d.className='del'; d.textContent='×'; d.setAttribute('aria-label','Supprimer');
     d.onclick=()=>{rows.splice(rows.indexOf(r),1);save();render()};
     const cell=document.createElement('div'); cell.className='cell'; cell.appendChild(n);
-    const tp=tplOf(r), subTxt=[r.day,creditLine(tp)].filter(Boolean).join(' · ');
+    const tp=tplOf(r), subTxt=r.day||'';
     if(subTxt){const s=document.createElement('div');s.className='sub';s.textContent=subTxt;cell.appendChild(s)}
     row.append(ck,cell,a,u,d); g.appendChild(row);
   });
