@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="FinTrack">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
-<meta name="app-build" content="20261225-1730">
+<meta name="app-build" content="20261225-1800">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,8 +105,10 @@ input::placeholder{color:var(--sub);opacity:.55}
 .acc-chev{width:32px;height:32px;border-radius:10px;background:var(--card-in);color:var(--blue-2);display:grid;place-items:center;flex:none;transition:transform .4s var(--ease)}
 .acc-chev svg{width:15px;height:15px}
 .acc.open .acc-chev{transform:rotate(90deg)}
-.acc-body{display:none;border-top:1px solid var(--sep)}
-.acc.open .acc-body{display:block}
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s var(--ease)}
+.acc.open .acc-body{grid-template-rows:1fr}
+.acc-in{overflow:hidden;min-height:0;border-top:1px solid transparent;transition:border-color .3s}
+.acc.open .acc-in{border-top-color:var(--sep)}
 .acc .group{background:none;border-radius:0;margin:0}
 /* Pour combler : cryptos */
 .cap{font-size:12.5px;color:var(--sub);padding:12px 16px 8px;display:flex;justify-content:space-between}
@@ -126,7 +128,7 @@ input::placeholder{color:var(--sub);opacity:.55}
 .ev .v{font-weight:600;white-space:nowrap}
 svg text{font-family:"Space Grotesk",system-ui,sans-serif}
 /* Historique */
-.bars{display:flex;align-items:flex-end;gap:10px;height:150px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:176px}
 .bars button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;height:100%;justify-content:flex-end;color:var(--sub);font:inherit}
 .bars i{display:block;width:100%;border-radius:8px;background:var(--blue-2);opacity:.45;min-height:4px}
 .bars button.on i{opacity:1}
@@ -138,8 +140,29 @@ svg text{font-family:"Space Grotesk",system-ui,sans-serif}
   background:rgba(28,28,30,.82);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 28px rgba(0,0,0,.45)}
 .tabbar button{border:0;background:none;color:var(--sub);font:inherit;font-size:10px;font-weight:700;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;border-radius:999px;min-width:76px;cursor:pointer}
 .tabbar button svg{width:21px;height:21px}
-.tabbar button.on{color:var(--blue-2);background:rgba(74,130,255,.12)}
+.tabbar button.on{color:var(--blue-2)}
 .view{display:none}.view.on{display:block}
+.view.in-r{animation:viewInR .32s var(--ease)}.view.in-l{animation:viewInL .32s var(--ease)}
+@keyframes viewInR{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes viewInL{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.monthbar{max-height:80px;transition:max-height .35s var(--ease),opacity .25s,margin .35s var(--ease),padding .35s var(--ease);overflow:hidden}
+.monthbar.hide{max-height:0;opacity:0;margin-bottom:0;padding-top:0;padding-bottom:0}
+.tab-ind{position:absolute;top:6px;left:0;height:calc(100% - 12px);border-radius:999px;background:rgba(74,130,255,.14);transition:transform .45s var(--spring),width .45s var(--spring);pointer-events:none}
+.tabbar button{position:relative;z-index:1;transition:color .25s,transform .3s var(--spring)}
+.seg button,.pill,.check{transition:background .22s,color .22s,transform .3s var(--spring)}
+.pill:active,.seg button:active,.btn:active,.asset:active,.tabbar button:active{transform:scale(.96)}
+.chart text{font-family:"Space Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.chart .grow{transform-box:fill-box;animation:growUp .55s var(--ease) both}
+.chart .grow.down{transform-origin:top}.chart .grow.up{transform-origin:bottom}
+@keyframes growUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.chart .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.chart .fade{animation:fadeIn .5s .35s both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.bars i{transform-origin:bottom;animation:growUp .5s var(--ease) both}
+.flash{animation:flash .35s var(--ease)}
+@keyframes flash{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.view.in-r,.view.in-l,.chart .grow,.chart .draw,.chart .fade,.bars i,.flash{animation:none!important}.chart .draw{stroke-dashoffset:0}.acc-body,.monthbar,.tab-ind{transition:none}}
 /* Feuilles */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .sheet-bg.open{display:flex}
@@ -162,7 +185,7 @@ textarea{width:100%;min-height:200px;border:0;border-radius:16px;background:var(
 @media (prefers-reduced-motion: reduce){.upd-banner{animation:none}}
 /* Mode discret */
 body.discret .big,body.discret .mid,body.discret .msg b,body.discret .legend,body.discret .acc-sub,body.discret input.amt,body.discret .sum,
-body.discret .ev .v,body.discret .ev .t div+div,body.discret .money,body.discret .qty{filter:blur(9px);transition:filter .2s}
+body.discret .ev .v,body.discret .ev .t div+div,body.discret .money,body.discret .qty,body.discret .chart .val{filter:blur(9px);transition:filter .2s}
 /* Code d'accès */
 .lock{position:fixed;inset:0;background:#000;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px}
 .lock.open{display:flex}
@@ -206,19 +229,19 @@ body.discret .ev .v,body.discret .ev .t div+div,body.discret .money,body.discret
 
     <section class="acc" data-acc="compte">
       <div class="acc-head"><div class="acc-main"><div class="acc-title">Compte courant</div><div class="acc-sub" id="sub-compte"></div></div><span class="acc-chev">CHEV</span></div>
-      <div class="acc-body"><div class="group">
+      <div class="acc-body"><div class="acc-in"><div class="group">
         <div class="row"><span class="static">Solde actuel</span><input class="amt" id="solde" inputmode="decimal" placeholder="0"><span class="unit">€</span></div>
-      </div></div>
+      </div></div></div>
     </section>
 
     <section class="acc" data-acc="sorties">
       <div class="acc-head"><div class="acc-main"><div class="acc-title">Sorties</div><div class="acc-sub" id="sub-sorties"></div></div><span class="acc-chev">CHEV</span></div>
-      <div class="acc-body"><div class="group" id="outs"></div></div>
+      <div class="acc-body"><div class="acc-in"><div class="group" id="outs"></div></div></div>
     </section>
 
     <section class="acc" data-acc="combler">
       <div class="acc-head"><div class="acc-main"><div class="acc-title">Pour combler</div><div class="acc-sub" id="sub-combler"></div></div><span class="acc-chev">CHEV</span></div>
-      <div class="acc-body"><div id="crypto"></div><div class="group" id="ins"></div></div>
+      <div class="acc-body"><div class="acc-in"><div id="crypto"></div><div class="group" id="ins"></div></div></div>
     </section>
 
     <div style="height:10px"></div>
@@ -294,7 +317,7 @@ body.discret .ev .v,body.discret .ev .t div+div,body.discret .money,body.discret
     <button class="btn sec full" id="resetMonth" style="color:var(--bad)">Vider ce mois</button>
     <button class="btn primary full" data-close>OK</button>
   </div>
-  <p class="hint" style="text-align:center;margin:14px 0 0">FinTrack · version 9</p>
+  <p class="hint" style="text-align:center;margin:14px 0 0">FinTrack · version 10</p>
 </div></div>
 
 <div class="lock" id="lock">
@@ -367,12 +390,20 @@ const TABS=[
   ['cred','Crédits','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>'],
   ['hist','Historique','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>']
 ];
+let tabsBuilt=false,lastTab=null;
 function renderTabs(){
-  $('tabbar').innerHTML=TABS.map(([k,l,i])=>`<button type="button" data-tab="${k}" class="${db.tab===k?'on':''}" aria-current="${db.tab===k?'page':'false'}">${i}<span>${l}</span></button>`).join('');
-  TABS.forEach(([k])=>$('v-'+k).classList.toggle('on',db.tab===k));
-  $('monthbar').style.display=(db.tab==='mois'||db.tab==='ech')?'flex':'none';
+  if(!tabsBuilt){$('tabbar').innerHTML='<span class="tab-ind" id="tabInd"></span>'+TABS.map(([k,l,i])=>`<button type="button" data-tab="${k}">${i}<span>${l}</span></button>`).join('');tabsBuilt=true}
+  $('tabbar').querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===db.tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
+  const ib=$('tabbar').querySelector('.on'),ind=$('tabInd');
+  if(ib){if(!lastTab)ind.style.transition='none';ind.style.width=ib.offsetWidth+'px';ind.style.transform=`translateX(${ib.offsetLeft}px)`;if(!lastTab){ind.offsetWidth;ind.style.transition=''}}
+  const order=TABS.map(x=>x[0]);
+  TABS.forEach(([k])=>{const v=$('v-'+k);const on=db.tab===k;v.classList.toggle('on',on);v.classList.remove('in-r','in-l');
+    if(on&&lastTab&&lastTab!==k){v.offsetWidth;v.classList.add(order.indexOf(k)>order.indexOf(lastTab)?'in-r':'in-l')}});
+  $('monthbar').classList.toggle('hide',!(db.tab==='mois'||db.tab==='ech'));
+  lastTab=db.tab;
 }
-$('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;db.tab=b.dataset.tab;save();renderTabs();render();window.scrollTo(0,0)});
+window.addEventListener('resize',()=>{if(lastTab){const ib=$('tabbar').querySelector('.on');if(ib){$('tabInd').style.width=ib.offsetWidth+'px';$('tabInd').style.transform=`translateX(${ib.offsetLeft}px)`}}});
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||b.dataset.tab===db.tab)return;db.tab=b.dataset.tab;animEch=animHist=animDebt=true;save();renderTabs();render();window.scrollTo({top:0,behavior:'smooth'});if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}});
 
 // ---------- Rendu principal ----------
 function render(){
@@ -488,6 +519,11 @@ let tSoft;function renderSoft(){clearTimeout(tSoft);tSoft=setTimeout(()=>{const 
   const idx=[...document.querySelectorAll('input')].indexOf(f);const pos=f&&f.selectionStart;render();
   if(idx>=0){const el=document.querySelectorAll('input')[idx];if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}},350)}
 
+// ---------- Graphiques ----------
+const chartW=id=>{const el=$(id);const w=el?el.clientWidth-32:0;return w>120?w:334};
+const short=v=>{const a=Math.abs(v);const s=a>=10000?(a/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})+'\u00a0k€':Math.round(a).toLocaleString('fr-FR')+'\u00a0€';return (v<0?'−':v>0?'+':'')+s};
+var animEch=true,animHist=true,animDebt=true;
+
 // ---------- Échéancier ----------
 function renderEch(m){
   const L=num(db.limit);const[y,mo]=cur.split('-').map(Number);
@@ -512,22 +548,31 @@ function renderEch(m){
     const first=pts.find(p=>p.bal<-L);if(first&&first.date>t0){const v=new Date(+first.date-DAY);msg+=` Prévois un virement avant ${dLong(first.date).replace('le ','le ')}.`}else msg+=' Prévois un virement dès que possible.'}
   else if(low<0)msg=`${lowDate?cap(dLong(lowDate)):'D\'ici là'}, tu passes en découvert, en restant dans ta limite (marge <b>${fmt(L+low)}</b>).`;
   else msg='Tu restes positif jusqu\'à la prochaine échéance.';
-  const lastDate=dated.length?dated[dated.length-1].date:t0;const tEnd=new Date(Math.max(+lastDate+DAY*2,+t0+DAY*7));
-  const W=334,H=150,top=6,bot=H-14;const maxV=Math.max(0,...pts.map(p=>p.bal));const minV=Math.min(-L,low,0);
-  const yv=v=>top+(maxV-v)/(maxV-minV||1)*(bot-top);const xd=d=>6+(d-t0)/(tEnd-t0||1)*(W-12);
-  let path=`M${xd(t0).toFixed(1)},${yv(pts[0].bal).toFixed(1)}`;
-  for(let i=1;i<pts.length;i++)path+=` L${xd(pts[i].date).toFixed(1)},${yv(pts[i-1].bal).toFixed(1)} L${xd(pts[i].date).toFixed(1)},${yv(pts[i].bal).toFixed(1)}`;
-  path+=` L${xd(tEnd).toFixed(1)},${yv(pts[pts.length-1].bal).toFixed(1)}`;
   const color=low<-L?'var(--bad)':low<0?'var(--warn)':'var(--ok)';
+  const cols=[{label:isNow?"Aujourd'hui":dShort(t0),bal:num(m.solde)}].concat(groups.map(g=>({label:dShort(g.date),bal:g.items[g.items.length-1].after})));
+  if(undated.length)cols.push({label:'Sans date',bal});
+  const W=chartW('echHero'),H=230,padT=26,padB=34;
+  const vals=cols.map(c=>c.bal);const maxV=Math.max(0,...vals),minV=Math.min(L>0?-L:0,...vals);
+  const span=(maxV-minV)||1,ext=span*.14;const top=maxV+(maxV>0?ext:0),bottom=minV-ext;
+  const yv=v=>padT+(top-v)/(top-bottom)*(H-padT-padB);
+  const n=cols.length,slot=W/n,bw=Math.min(46,slot*.56);
+  const z=yv(0);
+  const colOf=v=>v>=0?'var(--ok)':(v>=-L?'var(--warn)':'var(--bad)');
+  let bars='';
+  cols.forEach((c,i)=>{const x=slot*i+slot/2,y=yv(c.bal),h=Math.max(2,Math.abs(y-z)),yTop=c.bal>=0?z-h:z;
+    const lowest=c.bal===low&&pts.length>1;
+    bars+=`<rect class="${animEch?'grow '+(c.bal>=0?'up':'down'):''}" style="animation-delay:${i*70}ms" x="${(x-bw/2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="7" fill="${colOf(c.bal)}" fill-opacity="${lowest?1:.8}"/>`;
+    const ly=c.bal>=0?yTop-8:yTop+h+15;
+    bars+=`<text class="val${animEch?' fade':''}" x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="${lowest?700:600}" fill="${lowest?colOf(c.bal):'#f5f5f7'}">${short(c.bal)}</text>`;
+    bars+=`<text x="${x.toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="12" fill="${i===0?'#f5f5f7':'#98989d'}" font-weight="${i===0?600:500}">${esc(c.label)}</text>`});
   $('echHero').innerHTML=`<div class="lbl">Point le plus bas</div><div class="mid" style="color:${color}">${sgn(low)}</div><div class="msg">${msg}</div>
-  <svg role="img" aria-label="Courbe du solde jour par jour" width="100%" viewBox="0 0 ${W} ${H}" style="display:block;margin-top:14px;overflow:visible">
-    <line x1="0" y1="${yv(0)}" x2="${W}" y2="${yv(0)}" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 4"/>
-    <text x="0" y="${yv(0)-5}" fill="#98989d" font-size="10">0 €</text>
-    ${L>0?`<line x1="0" y1="${yv(-L)}" x2="${W}" y2="${yv(-L)}" stroke="var(--warn)" stroke-opacity=".7" stroke-dasharray="3 4"/><text x="0" y="${Math.min(H-2,yv(-L)+13)}" fill="var(--warn)" font-size="10">découvert − ${fmt0(L)}</text>`:''}
-    <path d="${path}" fill="none" stroke="var(--blue-2)" stroke-width="2.5" stroke-linejoin="round"/>
-    ${pts.length>1?`<circle cx="${xd(lowPt.date)}" cy="${yv(lowPt.bal)}" r="5" fill="${color}"/>`:''}
-  </svg>
-  <div class="legend" style="margin-top:4px"><span>${dShort(t0)}</span><span>${dShort(tEnd)}</span></div>`;
+  <svg class="chart" role="img" aria-label="Solde après chaque échéance" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin-top:16px;overflow:visible">
+    ${L>0?`<rect x="0" y="${yv(-L).toFixed(1)}" width="${W}" height="${Math.max(0,H-padB-yv(-L)).toFixed(1)}" fill="var(--bad)" fill-opacity=".07"/>`:''}
+    <line x1="0" y1="${z}" x2="${W}" y2="${z}" stroke="rgba(255,255,255,.28)"/>
+    ${L>0?`<line x1="0" y1="${yv(-L)}" x2="${W}" y2="${yv(-L)}" stroke="var(--warn)" stroke-opacity=".8" stroke-dasharray="4 5"/><text x="2" y="${yv(-L)-7}" font-size="11.5" font-weight="600" fill="var(--warn)">découvert − ${fmt0(L)}</text>`:''}
+    ${bars}
+  </svg>`;
+  animEch=false;
   let h=`<div style="padding:14px 16px 4px" class="card-title">À venir</div>`;
   if(!evs.length)h+=`<div class="ev"><span class="t" style="color:var(--sub)">Rien de prévu.</span></div>`;
   groups.forEach(g=>g.items.forEach((e,j)=>{h+=`<div class="ev"><div class="d">${j===0?`<b>${g.date.getDate()}</b><span>${g.date.toLocaleDateString('fr-FR',{month:'short'})}</span>`:''}</div><div class="t"><div>${esc(e.name)}</div><div class="sub" style="padding:2px 0 0;margin:0;${e.after<-L?'color:var(--bad)':''}">solde après : ${sgn(e.after)}</div></div><div class="v">${sgn(e.v)}</div></div>`}));
@@ -565,8 +610,8 @@ function renderCred(){
       <div class="msg">Fin estimée en <b>${endLabel(tp,n1)}</b></div>
       <div style="font-size:14px;font-weight:600;margin-top:8px;color:${gain>0?'var(--ok)':'var(--sub)'}">${gain>0?`${gain} mois plus tôt · ${n1} échéances au lieu de ${n0}`:'Même date de fin'}</div></div>
     <div class="sub" style="padding:10px 0 0;margin:0">Calcul sans les intérêts.</div>`;
-  $('credSim').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{db.sim.target=b.dataset.t;save();renderCred()});
-  $('credSim').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{db.sim.extra=+b.dataset.x;save();renderCred()});
+  $('credSim').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{db.sim.target=b.dataset.t;save();renderCred();$('credSim').querySelector('.inner').classList.add('flash')});
+  $('credSim').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{db.sim.extra=+b.dataset.x;save();renderCred();$('credSim').querySelector('.inner').classList.add('flash')});
 }
 
 // ---------- Historique ----------
@@ -587,7 +632,8 @@ function renderHist(){
   $('histBars').innerHTML=`<div class="lbl">${label} · ${monthName(histSel)}</div><div class="mid money" style="color:${col};margin-bottom:14px">${sv==null?'—':(db.histMode==='fin'?sgn(sv):fmt(sv))}</div>
     <div class="bars">${keys.map((key,i)=>{const v=vals[i];const hgt=v==null?90:Math.max(6,Math.abs(v)/maxAbs*124);
       const bg=db.histMode==='fin'&&v!=null&&v<0?'var(--bad)':'var(--blue-2)';
-      return `<button type="button" data-k="${key}" class="${key===histSel?'on':''}"><i class="${v==null?'empty':''}" style="height:${hgt}px;${v==null?'':'background:'+bg}"></i><span>${monthName(key,{month:'short'}).replace('.','')}</span></button>`}).join('')}</div>`;
+      return `<button type="button" data-k="${key}" class="${key===histSel?'on':''}">${v==null?'':`<b class="money" style="font-size:11.5px;color:${key===histSel?'#f5f5f7':'#98989d'};font-weight:600;white-space:nowrap">${short(v).replace(/^\+/,'')}</b>`}<i class="${v==null?'empty':''}" style="height:${hgt}px;${v==null?'':'background:'+bg};animation-delay:${i*60}ms;${animHist?'':'animation:none'}"></i><span>${monthName(key,{month:'short'}).replace('.','')}</span></button>`}).join('')}</div>`;
+  animHist=false;
   $('histBars').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{histSel=b.dataset.k;renderHist()});
   // Dette totale
   const cr=credits().filter(tp=>num(tp.owed)>0&&num(tp.amt)>0);
@@ -596,24 +642,39 @@ function renderHist(){
   const bal=cr.map(tp=>num(tp.owed)),off=cr.map(startOffset);const series=[];const ends=[];
   for(let i=0;i<240;i++){const t=bal.reduce((a,b)=>a+b,0);series.push(t);if(t<=0.005)break;
     cr.forEach((tp,j)=>{if(i>=off[j]&&bal[j]>0){bal[j]=Math.max(0,bal[j]-num(tp.amt));if(bal[j]===0)ends.push({i:i+1,name:tp.name})}})}
-  const W=334,H=110,N=series.length-1||1,max=series[0]||1;
-  const x=i=>4+i/N*(W-8),yy=v=>8+(1-v/max)*(H-18);
-  const ptsS=series.map((v,i)=>`${x(i).toFixed(1)},${yy(v).toFixed(1)}`).join(' ');
-  const mid=ends.filter(e=>e.i<N);
+  const W=chartW('histDebt'),H=190,padT=30,padB=30,N=series.length-1||1,max=series[0]||1;
+  const x=i=>i/N*W,yy=v=>padT+(1-v/max)*(H-padT-padB);
+  const line=series.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${yy(v).toFixed(1)}`).join(' ');
+  const area=line+` L${W},${yy(0)} L0,${yy(0)} Z`;
+  const mid=ends.filter(e=>e.i<N);const mname=i=>monthName(shift(nowKey,i),{month:'short',year:'numeric'});
+  let marks='';
+  mid.forEach(e=>{const px=x(e.i),py=yy(series[e.i]);const right=px<W*.62;const anchor=right?'start':'end';const tx=right?px+10:px-10;
+    marks+=`<line x1="${px}" y1="${py}" x2="${px}" y2="${yy(0)}" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 4"/>
+    <circle cx="${px}" cy="${py}" r="5" fill="#1c1c1e" stroke="var(--ok)" stroke-width="2.5"/>
+    <text class="fade" x="${tx}" y="${py-24}" text-anchor="${anchor}" font-size="12" font-weight="600" fill="#f5f5f7">${esc(e.name.replace(/^Crédit\s+/i,'').replace(/^./,c=>c.toUpperCase()))} soldé</text>
+    <text class="fade val" x="${tx}" y="${py-10}" text-anchor="${anchor}" font-size="11.5" fill="#98989d">${mname(e.i)} · reste ${short(series[e.i]).replace(/^\+/,'')}</text>`});
   $('histDebt').innerHTML=`<div class="card-head"><span class="card-title">Dette totale</span><span class="money" style="font-weight:600">${fmt(series[0])}</span></div>
-    <svg role="img" aria-label="Projection de la dette totale jusqu'à zéro" width="100%" viewBox="0 0 ${W} ${H}" style="display:block;margin-top:12px;overflow:visible">
-      <line x1="0" y1="${H-10}" x2="${W}" y2="${H-10}" stroke="rgba(255,255,255,.12)"/>
-      <polyline points="${ptsS}" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linejoin="round"/>
-      ${mid.map(e=>`<circle cx="${x(e.i)}" cy="${yy(series[e.i])}" r="3.5" fill="#1c1c1e" stroke="var(--ok)" stroke-width="2"/><text x="${Math.min(x(e.i)+8,W-110)}" y="${yy(series[e.i])-8}" fill="#98989d" font-size="10">${esc(e.name.replace(/^Crédit\s+/i,''))} soldé</text>`).join('')}
+    <svg class="chart" role="img" aria-label="Projection de la dette totale jusqu'à zéro" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin-top:14px;overflow:visible">
+      <defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cc38a" stop-opacity=".32"/><stop offset="1" stop-color="#4cc38a" stop-opacity="0"/></linearGradient></defs>
+      <path class="${animDebt?'fade':''}" d="${area}" fill="url(#dg)"/>
+      <line x1="0" y1="${yy(0)}" x2="${W}" y2="${yy(0)}" stroke="rgba(255,255,255,.2)"/>
+      <path class="${animDebt?'draw':''}" pathLength="1" d="${line}" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="0" cy="${yy(series[0])}" r="5" fill="var(--ok)"/>
+      <circle cx="${W}" cy="${yy(0)}" r="5" fill="var(--ok)"/>
+      ${marks}
+      <text x="${W}" y="${yy(0)-12}" text-anchor="end" font-size="12" font-weight="600" fill="var(--ok)">0 €</text>
+      <text x="0" y="${H-6}" font-size="12" fill="#98989d">${mname(0)}</text>
+      <text x="${W}" y="${H-6}" text-anchor="end" font-size="12" fill="#f5f5f7" font-weight="600">${mname(N)}</text>
     </svg>
-    <div class="legend" style="margin-top:4px"><span>${monthName(nowKey,{month:'short',year:'numeric'})}</span>${mid[0]?`<span>${monthName(shift(nowKey,mid[0].i),{month:'short',year:'numeric'})}</span>`:''}<span>${monthName(shift(nowKey,N),{month:'short',year:'numeric'})}</span></div>
     <div class="sub" style="padding:10px 0 0;margin:0">Calcul sans les intérêts.</div>`;
+  animDebt=false;
 }
 
 // ---------- Saisie, import, export ----------
 $('solde').oninput=e=>{ensure().solde=e.target.value;save();renderSoft()};
-$('prev').onclick=()=>{cur=shift(cur,-1);save();render()};
-$('next').onclick=()=>{cur=shift(cur,1);save();render()};
+$('prev').onclick=()=>{cur=shift(cur,-1);animEch=true;save();render();flash()};
+$('next').onclick=()=>{cur=shift(cur,1);animEch=true;save();render();flash()};
+function flash(){const v=$('v-'+db.tab);if(!v)return;[v,$('month')].forEach(el=>{el.classList.remove('flash');el.offsetWidth;el.classList.add('flash')})}
 function parse(txt){
   const out={solde:'',outs:[],ins:[]};
   txt.split(/\n/).forEach(line=>{const l=line.trim();if(!l)return;
