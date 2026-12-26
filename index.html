@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="FinTrack">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
-<meta name="app-build" content="20261225-1300">
+<meta name="app-build" content="20261225-1630">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,6 +99,19 @@ textarea{width:100%;min-height:200px;border:0;border-radius:16px;background:var(
 .upd-banner button{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;cursor:pointer}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,16px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion: reduce){.upd-banner{animation:none}}
+html,body,*{scrollbar-width:none} *::-webkit-scrollbar{display:none;width:0;height:0}
+.acc{background:var(--card);border-radius:20px;margin-bottom:12px;overflow:hidden}
+.acc-head{display:flex;align-items:center;gap:10px;padding:14px 14px 14px 16px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.acc-main{flex:1;min-width:0}
+.acc-title{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.acc-sub{font-size:12.5px;font-weight:600;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-chev{width:32px;height:32px;border-radius:10px;background:var(--card-in);color:var(--blue-2);display:grid;place-items:center;flex:none;transition:transform .4s cubic-bezier(.32,.72,0,1)}
+.acc-chev svg{width:15px;height:15px}
+.acc.open .acc-chev{transform:rotate(90deg)}
+.acc-body{display:none;border-top:1px solid var(--sep)}
+.acc.open .acc-body{display:block}
+.acc .group{background:none;border-radius:0;margin:0}
+.acc .hint{margin:0 16px 14px}
 .pos{color:var(--green)} .neg{color:var(--red)} .warn{color:var(--orange)}
 </style>
 </head>
@@ -127,20 +140,30 @@ textarea{width:100%;min-height:200px;border:0;border-radius:16px;background:var(
     <div class="legend" id="legend"></div>
   </section>
 
-  <h2>Compte courant</h2>
+  <section class="acc" data-acc="compte">
+    <div class="acc-head"><div class="acc-main"><div class="acc-title">Compte courant</div><div class="acc-sub" id="sub-compte"></div></div><span class="acc-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
+    <div class="acc-body">
   <div class="group">
     <div class="row"><span class="static">Solde actuel</span>
       <input class="amt" id="solde" inputmode="decimal" placeholder="0"><span class="unit">€</span></div>
   </div>
   <p class="hint">Le solde affiché par ta banque, une fois passées les lignes cochées « fait ».</p>
-
-  <h2>Sorties <span id="sumOut"></span></h2>
+    </div>
+  </section>
+  <section class="acc" data-acc="sorties">
+    <div class="acc-head"><div class="acc-main"><div class="acc-title">Sorties</div><div class="acc-sub" id="sub-sorties"></div></div><span class="acc-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
+    <div class="acc-body">
   <div class="group" id="outs"></div>
-
+    </div>
+  </section>
   <div id="creditsBox"></div>
-
-  <h2>Pour combler <span id="sumIn"></span></h2>
+  <section class="acc" data-acc="combler">
+    <div class="acc-head"><div class="acc-main"><div class="acc-title">Pour combler</div><div class="acc-sub" id="sub-combler"></div></div><span class="acc-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
+    <div class="acc-body">
   <div class="group" id="ins"></div>
+    </div>
+  </section>
+  <div style="height:10px"></div>
 
   <div class="actions" id="emptyActions"></div>
   <div class="actions">
@@ -176,7 +199,7 @@ textarea{width:100%;min-height:200px;border:0;border-radius:16px;background:var(
     <button class="btn sec full" id="resetMonth" style="color:var(--red)">Vider ce mois</button>
     <button class="btn primary full" data-close>OK</button>
   </div>
-  <p class="hint" style="text-align:center;margin:14px 0 0">FinTrack · version 6</p>
+  <p class="hint" style="text-align:center;margin:14px 0 0">FinTrack · version 7</p>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -267,8 +290,10 @@ function render(){
     bar.style.display='flex';
   } else bar.style.display='none';
 
-  $('sumOut').textContent=c.totOut?fmt(c.totOut):'';
-  $('sumIn').textContent=c.totIn?fmt(c.totIn):'';
+  const nDone=m.outs.filter(r=>r.done).length;
+  $('sub-compte').textContent=m.solde!==''?'Solde '+fmt(num(m.solde)):'Solde à saisir';
+  $('sub-sorties').textContent=m.outs.length?`${fmt(c.totOut)} · ${nDone}/${m.outs.length} passée${nDone>1?'s':''} · reste ${fmt(c.pendOut)}`:'Aucune sortie';
+  $('sub-combler').textContent=c.proj<0?`Il manque ${fmt(-c.proj)}`+(c.totIn?` · prévu ${fmt(c.totIn)}`:''):(c.totIn?`Prévu ${fmt(c.totIn)} · tout est couvert`:'Rien à combler');
   list('outs',m.outs,'Ajouter une sortie','Libellé');
   list('ins',m.ins,'Ajouter un apport','Source');
 
@@ -307,7 +332,7 @@ function renderCredits(m){
   const box=$('creditsBox'); box.innerHTML='';
   const cr=db.templates.filter(tp=>tp.credit&&tp.owed!=='');
   if(!cr.length)return;
-  let total=0, html='<h2>Crédits <span id="sumCred"></span></h2><div class="group">';
+  let total=0, html='<div class="group">';
   cr.forEach(tp=>{
     const o=num(tp.owed), mens=num(tp.amt); total+=o;
     let sub='remboursé';
@@ -323,8 +348,8 @@ function renderCredits(m){
     html+=`<div class="row"><div class="cell"><span class="static" style="padding-bottom:2px">${tp.name.replace(/</g,'&lt;')}</span><div class="sub">${sub}</div></div><span class="sum">${fmt(o)}</span></div>`;
   });
   html+='</div>';
-  box.innerHTML=html;
-  $('sumCred').textContent=cr.length>1?fmt(total):'';
+  box.innerHTML=`<section class="acc" data-acc="credits"><div class="acc-head"><div class="acc-main"><div class="acc-title">Crédits</div><div class="acc-sub">${fmt(total)} restant${cr.length>1?'s':''} · ${cr.length} crédit${cr.length>1?'s':''}</div></div><span class="acc-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="acc-body">${html}</div></section>`;
+  applyAcc();
 }
 
 function list(id,rows,addLabel,ph){
@@ -476,6 +501,13 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');cle
   setTimeout(check,3000);
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
+
+// ---------- Blocs repliables (comme MacroTrack) ----------
+db.open=db.open||{compte:false,sorties:true,credits:false,combler:true};
+function applyAcc(){document.querySelectorAll('.acc').forEach(s=>s.classList.toggle('open',!!db.open[s.dataset.acc]))}
+document.addEventListener('click',e=>{const h=e.target.closest('.acc-head');if(!h)return;const s=h.parentElement;const k=s.dataset.acc;
+  db.open[k]=!db.open[k];save();s.classList.toggle('open',db.open[k]);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}});
+applyAcc();
 
 render();
 </script>
